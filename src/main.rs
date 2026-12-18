@@ -1,8 +1,9 @@
 #![windows_subsystem = "windows"]
 
 use iced::font;
-use iced::widget::{center_x, column, container, row, scrollable, table, text};
+use iced::widget::{center_x, column, container, row, text};
 use iced::{Center, Element, Fill, Font, Task, Theme};
+use iced_grid::{Column, State as GridState, grid};
 
 pub fn main() -> iced::Result {
     let icon = iced::window::icon::from_file_data(include_bytes!("../app.png"), None).ok();
@@ -16,8 +17,9 @@ pub fn main() -> iced::Result {
 }
 
 struct App {
-    headers: Vec<String>,
+    columns: Vec<Column>,
     rows: Vec<Vec<String>>,
+    grid: GridState,
     file_name: Option<String>,
 }
 
@@ -60,8 +62,9 @@ impl App {
     fn new() -> (Self, Task<Message>) {
         (
             Self {
-                headers: Vec::new(),
+                columns: Vec::new(),
                 rows: Vec::new(),
+                grid: GridState::new(),
                 file_name: None,
             },
             Task::none(),
@@ -76,8 +79,9 @@ impl App {
             }
             Message::FileLoaded(Some((name, headers, rows))) => {
                 self.file_name = Some(name);
-                self.headers = headers;
+                self.columns = headers.into_iter().map(Column::new).collect();
                 self.rows = rows;
+                self.grid = GridState::new();
                 Task::none()
             }
             Message::FileLoaded(None) => Task::none(),
@@ -100,7 +104,7 @@ impl App {
             text(format!(
                 "Rows: {} | Columns: {}",
                 self.rows.len(),
-                self.headers.len()
+                self.columns.len()
             ))
             .size(12),
         )
@@ -108,7 +112,7 @@ impl App {
         .width(Fill)
         .style(container::dark);
 
-        let content: Element<'_, Message> = if self.headers.is_empty() {
+        let content: Element<'_, Message> = if self.columns.is_empty() {
             center_x(
                 column![
                     text("No CSV loaded").size(24),
@@ -120,28 +124,15 @@ impl App {
             .center_y(Fill)
             .into()
         } else {
-            let columns: Vec<_> = self
-                .headers
-                .iter()
-                .enumerate()
-                .map(|(i, header)| {
-                    let header_text = text(header.clone()).font(Font {
-                        weight: font::Weight::Bold,
-                        ..Font::DEFAULT
-                    });
-                    table::column(header_text, move |row: &Vec<String>| {
-                        text(row.get(i).cloned().unwrap_or_default())
-                    })
+            grid(&self.grid, &self.columns, &self.rows)
+                .font(Font::MONOSPACE)
+                .header_font(Font {
+                    weight: font::Weight::Bold,
+                    ..Font::MONOSPACE
                 })
-                .collect();
-
-            let csv_table = table(columns, &self.rows)
-                .padding_x(10.0)
-                .padding_y(5.0)
-                .separator_x(1.0)
-                .separator_y(1.0);
-
-            center_x(scrollable(center_x(csv_table)).spacing(10)).into()
+                .width(Fill)
+                .height(Fill)
+                .into()
         };
 
         column![toolbar, content, statusbar].into()

@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 iced = { version = "0.14", features = ["tokio", "image"] }
+iced_grid = "0.1.0"
 csv = "1.4"
 rfd = "0.17"
 

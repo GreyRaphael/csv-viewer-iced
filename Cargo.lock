@@ -790,6 +790,7 @@ version = "0.3.0"
 dependencies = [
  "csv",
  "iced",
+ "iced_grid",
  "rfd",
  "winres",
 ]
@@ -1502,6 +1503,15 @@ dependencies = [
  "rustc-hash 2.1.2",
  "thiserror 2.0.18",
  "unicode-segmentation",
+]
+
+[[package]]
+name = "iced_grid"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c464eb9a18109fdf58aec9dd550c8b48cce7367a3525068342028e68e6dd2db2"
+dependencies = [
+ "iced_core",
 ]
 
 [[package]]
